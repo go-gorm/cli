@@ -73,21 +73,48 @@ func ImplementsAllowedInterfaces(typ types.Type) bool {
 	return false
 }
 
+type packageLoadKey struct {
+	dir     string
+	pattern string
+	mode    packages.LoadMode
+}
+
+type packageLoadResult struct {
+	pkgs []*packages.Package
+	err  error
+}
+
+var (
+	goModDirs    = map[string]string{}
+	packageLoads = map[packageLoadKey]packageLoadResult{}
+)
+
+func loadPackages(dir, pattern string, mode packages.LoadMode) ([]*packages.Package, error) {
+	key := packageLoadKey{dir: dir, pattern: pattern, mode: mode}
+	if result, ok := packageLoads[key]; ok {
+		return result.pkgs, result.err
+	}
+	pkgs, err := packages.Load(&packages.Config{Mode: mode, Dir: dir}, pattern)
+	packageLoads[key] = packageLoadResult{pkgs: pkgs, err: err}
+	return pkgs, err
+}
+
 func findGoModDir(filename string) string {
+	dir := filepath.Dir(filename)
+	if modDir, ok := goModDirs[dir]; ok {
+		return modDir
+	}
 	cmd := exec.Command("go", "env", "GOMOD")
-	cmd.Dir = filepath.Dir(filename)
+	cmd.Dir = dir
 	out, _ := cmd.Output()
-	return filepath.Dir(string(out))
+	modDir := filepath.Dir(string(out))
+	goModDirs[dir] = modDir
+	return modDir
 }
 
 // getCurrentPackagePath gets the full import path of the current file's package
 func getCurrentPackagePath(filename string) string {
-	cfg := &packages.Config{
-		Mode: packages.NeedName,
-		Dir:  findGoModDir(filename),
-	}
-
-	pkgs, err := packages.Load(cfg, filepath.Dir(filename))
+	pkgs, err := loadPackages(findGoModDir(filename), filepath.Dir(filename), packages.NeedName)
 	if err == nil && len(pkgs) > 0 && pkgs[0].PkgPath != "" {
 		return pkgs[0].PkgPath
 	}
@@ -96,12 +123,7 @@ func getCurrentPackagePath(filename string) string {
 
 // loadNamedType returns a named type from a package with basic caching.
 func loadNamedType(modRoot, pkgPath, name string) types.Type {
-	cfg := &packages.Config{
-		Mode: packages.NeedTypes | packages.NeedName | packages.NeedDeps,
-		Dir:  modRoot,
-	}
-
-	pkgs, err := packages.Load(cfg, pkgPath)
+	pkgs, err := loadPackages(modRoot, pkgPath, packages.NeedTypes|packages.NeedName|packages.NeedDeps)
 	if err != nil || len(pkgs) == 0 || pkgs[0].Types == nil {
 		return nil
 	}
@@ -113,12 +135,7 @@ func loadNamedType(modRoot, pkgPath, name string) types.Type {
 
 // loadStructFromPackage loads a struct type definition from an external package by name
 func loadNamedStructType(modRoot, pkgPath, name string) (*ast.StructType, error) {
-	cfg := &packages.Config{
-		Mode: packages.NeedSyntax | packages.NeedFiles | packages.NeedCompiledGoFiles | packages.NeedName,
-		Dir:  modRoot,
-	}
-
-	pkgs, err := packages.Load(cfg, pkgPath)
+	pkgs, err := loadPackages(modRoot, pkgPath, packages.NeedSyntax|packages.NeedFiles|packages.NeedCompiledGoFiles|packages.NeedName)
 	if err != nil {
 		return nil, fmt.Errorf("failed to load package %q from %v: %w", pkgPath, modRoot, err)
 	}
