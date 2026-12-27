@@ -58,10 +58,10 @@ func (b Bool) Eq(value bool) clause.Expression {
 //
 // Example:
 //
-//	isActive := field.Bool{column: clause.Column{Name: "is_active"}}
-//	isEnabled := field.Bool{column: clause.Column{Name: "is_enabled"}}
+//	isActive := field.Bool{}.WithColumn("is_active")
+//	isEnabled := field.Bool{}.WithColumn("is_enabled")
 //	// Generate: WHERE is_active = is_enabled
-//	condition := isActive.EqExpr(isEnabled)
+//	condition := isActive.EqExpr(clause.Expr{SQL: "?", Vars: []any{isEnabled.Column()}})
 func (b Bool) EqExpr(expr clause.Expression) clause.Expression {
 	return clause.Eq{Column: b.column, Value: expr}
 }
@@ -71,10 +71,10 @@ func (b Bool) EqExpr(expr clause.Expression) clause.Expression {
 //
 // Example:
 //
-//	isActive := field.Bool{column: clause.Column{Name: "is_active"}}
-//	isEnabled := field.Bool{column: clause.Column{Name: "is_enabled"}}
-//	// Generate: WHERE is_active != is_enabled
-//	condition := isActive.NeqExpr(isEnabled)
+//	isActive := field.Bool{}.WithColumn("is_active")
+//	isEnabled := field.Bool{}.WithColumn("is_enabled")
+//	// Generate: WHERE is_active <> is_enabled
+//	condition := isActive.NeqExpr(clause.Expr{SQL: "?", Vars: []any{isEnabled.Column()}})
 func (b Bool) NeqExpr(expr clause.Expression) clause.Expression {
 	return clause.Neq{Column: b.column, Value: expr}
 }
@@ -122,10 +122,10 @@ func (b Bool) Set(val bool) clause.Assignment {
 //
 // Example:
 //
-//	isActive := field.Bool{column: clause.Column{Name: "is_active"}}
-//	isEnabled := field.Bool{column: clause.Column{Name: "is_enabled"}}
+//	isActive := field.Bool{}.WithColumn("is_active")
+//	isEnabled := field.Bool{}.WithColumn("is_enabled")
 //	// Generate: SET is_active = is_enabled
-//	assignment := isActive.SetExpr(isEnabled)
+//	assignment := isActive.SetExpr(clause.Expr{SQL: "?", Vars: []any{isEnabled.Column()}})
 func (b Bool) SetExpr(expr clause.Expression) clause.Assignment {
 	return clause.Assignment{Column: b.column, Value: expr}
 }
@@ -137,10 +137,10 @@ func (b Bool) SetExpr(expr clause.Expression) clause.Assignment {
 //
 // Example:
 //
-//	isActive := field.Bool{column: clause.Column{Name: "is_active"}}
-//	isEnabled := field.Bool{column: clause.Column{Name: "is_enabled"}}
+//	isActive := field.Bool{}.WithColumn("is_active")
+//	isEnabled := field.Bool{}.WithColumn("is_enabled")
 //	// Generate: WHERE is_active AND is_enabled
-//	condition := isActive.AndExpr(isEnabled)
+//	condition := isActive.AndExpr(clause.Expr{SQL: "?", Vars: []any{isEnabled.Column()}})
 func (b Bool) AndExpr(expr clause.Expression) AssignerExpression {
 	return colOpExpr{col: b.column, sql: "? AND ?", vars: []any{b.column, expr}}
 }
@@ -150,10 +150,10 @@ func (b Bool) AndExpr(expr clause.Expression) AssignerExpression {
 //
 // Example:
 //
-//	isActive := field.Bool{column: clause.Column{Name: "is_active"}}
-//	isEnabled := field.Bool{column: clause.Column{Name: "is_enabled"}}
+//	isActive := field.Bool{}.WithColumn("is_active")
+//	isEnabled := field.Bool{}.WithColumn("is_enabled")
 //	// Generate: WHERE is_active OR is_enabled
-//	condition := isActive.OrExpr(isEnabled)
+//	condition := isActive.OrExpr(clause.Expr{SQL: "?", Vars: []any{isEnabled.Column()}})
 func (b Bool) OrExpr(expr clause.Expression) AssignerExpression {
 	return colOpExpr{col: b.column, sql: "? OR ?", vars: []any{b.column, expr}}
 }
@@ -187,10 +187,10 @@ func (b Bool) Xor(value bool) AssignerExpression {
 //
 // Example:
 //
-//	isActive := field.Bool{column: clause.Column{Name: "is_active"}}
-//	isEnabled := field.Bool{column: clause.Column{Name: "is_enabled"}}
+//	isActive := field.Bool{}.WithColumn("is_active")
+//	isEnabled := field.Bool{}.WithColumn("is_enabled")
 //	// Generate: WHERE is_active XOR is_enabled
-//	condition := isActive.XorExpr(isEnabled)
+//	condition := isActive.XorExpr(clause.Expr{SQL: "?", Vars: []any{isEnabled.Column()}})
 func (b Bool) XorExpr(expr clause.Expression) AssignerExpression {
 	return colOpExpr{col: b.column, sql: "? XOR ?", vars: []any{b.column, expr}}
 }

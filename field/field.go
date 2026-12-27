@@ -54,10 +54,10 @@ func (f Field[T]) Eq(value T) clause.Expression {
 //
 // Example:
 //
-//	field1 := field.Field[T]{column: clause.Column{Name: "field1"}}
-//	field2 := field.Field[T]{column: clause.Column{Name: "field2"}}
+//	field1 := field.Field[string]{}.WithColumn("field1")
+//	field2 := field.Field[string]{}.WithColumn("field2")
 //	// Generate: WHERE field1 = field2
-//	condition := field1.EqExpr(field2)
+//	condition := field1.EqExpr(clause.Expr{SQL: "?", Vars: []any{field2.Column()}})
 func (f Field[T]) EqExpr(expr clause.Expression) clause.Expression {
 	return clause.Eq{Column: f.column, Value: expr}
 }
@@ -79,10 +79,10 @@ func (f Field[T]) Neq(value T) clause.Expression {
 //
 // Example:
 //
-//	field1 := field.Field[T]{column: clause.Column{Name: "field1"}}
-//	field2 := field.Field[T]{column: clause.Column{Name: "field2"}}
-//	// Generate: WHERE field1 != field2
-//	condition := field1.NeqExpr(field2)
+//	field1 := field.Field[string]{}.WithColumn("field1")
+//	field2 := field.Field[string]{}.WithColumn("field2")
+//	// Generate: WHERE field1 <> field2
+//	condition := field1.NeqExpr(clause.Expr{SQL: "?", Vars: []any{field2.Column()}})
 func (f Field[T]) NeqExpr(expr clause.Expression) clause.Expression {
 	return clause.Neq{Column: f.column, Value: expr}
 }
@@ -128,10 +128,10 @@ func (f Field[T]) Set(value T) clause.Assignment {
 //
 // Example:
 //
-//	field1 := field.Field[T]{column: clause.Column{Name: "field1"}}
-//	field2 := field.Field[T]{column: clause.Column{Name: "field2"}}
+//	field1 := field.Field[string]{}.WithColumn("field1")
+//	field2 := field.Field[string]{}.WithColumn("field2")
 //	// Generate: SET field1 = field2
-//	assignment := field1.SetExpr(field2)
+//	assignment := field1.SetExpr(clause.Expr{SQL: "?", Vars: []any{field2.Column()}})
 func (f Field[T]) SetExpr(expr clause.Expression) clause.Assignment {
 	return clause.Assignment{Column: f.column, Value: expr}
 }
